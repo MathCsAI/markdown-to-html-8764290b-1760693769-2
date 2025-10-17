@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Live Editor with Tabs</title>
+    <meta name="description" content="A vanilla JavaScript single-page application for live Markdown editing with tabbed views for source and rendered output.">
+
+    <!-- CDN for marked.js - A fast markdown parser and compiler written in JavaScript. -->
+    <!-- Used to convert Markdown text into HTML. -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        /* Basic Reset */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top to prevent content from being centered if it's too tall */
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 1200px;
+            overflow: hidden; /* Ensures rounded corners are respected by children */
+            display: flex;
+            flex-direction: column;
+            min-height: 70vh; /* Minimum height for the editor container */
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: #fff;
+            padding: 15px 25px;
+            text-align: center;
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 0;
+        }
+
+        /* Tab Navigation */
+        #markdown-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #f9f9f9;
+        }
+
+        #markdown-tabs button {
+            flex: 1; /* Distribute space evenly */
+            padding: 15px 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #555;
+            background-color: transparent;
+            border: none;
+            border-bottom: 3px solid transparent; /* Underline effect for active tab */
+            cursor: pointer;
+            outline: none; /* Remove outline on focus */
+            transition: all 0.3s ease;
+        }
+
+        #markdown-tabs button:hover:not(.active) {
+            background-color: #e9ecef;
+            color: #333;
+        }
+
+        #markdown-tabs button.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+            background-color: #fff;
+        }
+
+        /* Main Content Area */
+        .content-area {
+            display: flex;
+            flex-grow: 1; /* Allows content area to take available space */
+            padding: 20px;
+            gap: 20px; /* Space between editor and output */
+        }
+
+        /* Styles for both Markdown source (textarea) and output (div) */
+        #markdown-source-container,
+        #markdown-output-container {
+            flex: 1;
+            display: flex; /* Makes the child textarea/div fill the container */
+            flex-direction: column;
+        }
+
+        #markdown-source,
+        #markdown-output {
+            flex: 1; /* Fill the parent container */
+            padding: 15px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', 'Monaco', monospace; /* Monospaced font for code */
+            line-height: 1.5;
+            overflow-y: auto; /* Enable scrolling for content */
+            resize: vertical; /* Allow vertical resize for textarea */
+            min-height: 300px; /* Minimum height for editor/output */
+            background-color: #f8f9fa;
+        }
+
+        #markdown-source {
+            min-height: 400px; /* Make textarea a bit taller */
+            max-width: 100%; /* Ensure it doesn't overflow */
+            color: #333;
+            caret-color: #007bff; /* Custom caret color */
+            outline: none; /* Remove default focus outline */
+        }
+
+        #markdown-source:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Bootstrap-like focus glow */
+        }
+
+        #markdown-output {
+            background-color: #fff;
+            color: #2125
